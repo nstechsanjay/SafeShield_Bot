@@ -45,7 +45,6 @@ The URL model was trained on the [UCI PhiUSIIL Phishing URL Dataset](https://arc
    
    cloudflared tunnel --url http://localhost:8000
    ```
-    These two should Run simultaneously
    Paste `https://<your-tunnel-url>/webhook` and your `WHATSAPP_VERIFY_TOKEN` into the Meta Developer Dashboard under **WhatsApp > Configuration > Webhook**, then subscribe to `messages`.
 
 ## Re-training the Model (Optional)
