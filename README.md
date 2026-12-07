@@ -42,6 +42,7 @@ The URL model was trained on the [UCI PhiUSIIL Phishing URL Dataset](https://arc
 5. **Run the WhatsApp bot:**
    ```bash
    python -m uvicorn whatsapp_bot:app --app-dir scripts --port 8000
+   Use 2nd Terminal to run Simultaneously(Both Uvicorn and Cloudflare)
    cloudflared tunnel --url http://localhost:8000
    ```
    Paste `https://<your-tunnel-url>/webhook` and your `WHATSAPP_VERIFY_TOKEN` into the Meta Developer Dashboard under **WhatsApp > Configuration > Webhook**, then subscribe to `messages`.
