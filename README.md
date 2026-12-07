@@ -35,7 +35,7 @@ The URL model was trained on the [UCI PhiUSIIL Phishing URL Dataset](https://arc
 
 4. **Run the Telegram bot:**
    ```bash
-   python scripts/bot.py
+   python bot.py
    ```
 
 5. **Run the WhatsApp bot:**
