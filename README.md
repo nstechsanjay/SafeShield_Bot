@@ -1,5 +1,6 @@
 # SafeShield_Bot
 SafeShield_Bot is a Telegram and Whatsapp bot Which Helps to Detect Phishing/Suspicious Links and Images.
+User Can Send/Forward Suspicious Links/Screenshots.
 ## How It Works
 
 When a user forwards a message or screenshot, the bot runs three steps:
