@@ -52,7 +52,7 @@ The URL model was trained on the [UCI PhiUSIIL Phishing URL Dataset](https://arc
 A pre-trained `url_model.joblib` is already included. If you want to re-train it yourself, download `PhiUSIIL_Phishing_URL_Dataset.csv` into the project root and run:
 
 ```bash
-python scripts/train_url_model.py
+python train_url_model.py
 ```
 
 
