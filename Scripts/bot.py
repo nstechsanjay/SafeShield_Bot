@@ -210,17 +210,27 @@ async def on_error(update, context):
 
 if __name__ == "__main__":
     app = (
-    ApplicationBuilder()
-    .token(TELEGRAM_TOKEN)
-    .connect_timeout(20)
-    .read_timeout(20)
-    .build())
-    app.add_error_handler(on_error)
-
-    
-    app = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
+        ApplicationBuilder()
+        .token(TELEGRAM_TOKEN)
+        .connect_timeout(20)
+        .read_timeout(20)
+        .build()
+    )
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("lang", set_lang))
     app.add_handler(MessageHandler(filters.TEXT | filters.PHOTO, analyze_message))
-    print("Bot is running...")
-    app.run_polling()
+
+    render_url = os.getenv("RENDER_EXTERNAL_URL")
+    if render_url:
+        port = int(os.getenv("PORT", 10000))
+        print(f"Starting webhook on {render_url}...")
+        app.run_webhook(
+            listen="0.0.0.0",
+            port=port,
+            url_path="telegram",
+            webhook_url=f"{render_url}/telegram",
+        )
+    else:
+        print("Bot is running locally (polling)...")
+        app.run_polling()
+
