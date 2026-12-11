@@ -8,3 +8,5 @@ python-telegram-bot
 fastapi
 uvicorn
 httpx
+openai
+python-telegram-bot[webhooks]
