@@ -1,5 +1,11 @@
+
 from dotenv import load_dotenv
+
+
 load_dotenv(override=True)
+import time
+from openai import OpenAI
+
 import io
 import json
 import os
@@ -27,6 +33,9 @@ MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"]
 client = genai.Client(api_key=GEMINI_API_KEY)
 url_model = joblib.load("url_model.joblib")
 user_languages: dict[int, str] = {}
+last_request_time: dict[int, float] = {}
+COOLDOWN_SECONDS = 10
+
 
 SYSTEM_PROMPT = """
 You are a calm, protective digital-safety assistant helping families spot scams.
@@ -131,6 +140,13 @@ async def analyze_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.message.photo and not extract_urls(text) and clean_text in GREETINGS:
         await update.message.reply_text(WELCOME_TEXT)
         return
+    user_id = update.effective_user.id
+    now = time.time()
+    if now - last_request_time.get(user_id, 0) < COOLDOWN_SECONDS:
+        await update.message.reply_text("Please wait a few seconds before sending another check.")
+        return
+    last_request_time[user_id] = now
+
 
     urls = extract_urls(text)
     ml_results = score_urls(urls)
@@ -163,21 +179,45 @@ async def analyze_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     response_mime_type="application/json",
                 ),
             )
-            await update.message.reply_text(
-                format_reply(response.text), parse_mode="Markdown"
-            )
+            await update.message.reply_text(format_reply(response.text))
             return
         except Exception as e:
-            last_err = e
+            print(f"Error on {model_id}: {e}")
             continue
 
-    await update.message.reply_text(
-        f"All models are busy right now. Try again in a moment ({last_err})"
-    )
+    groq_key = os.getenv("GROQ_API_KEY")
+    if groq_key and not update.message.photo:
+        try:
+            groq_client = OpenAI(api_key=groq_key, base_url="https://api.groq.com/openai/v1")
+            groq_resp = groq_client.chat.completions.create(
+                model="openai/gpt-oss-120b",
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": prompt},
+                ],
+                response_format={"type": "json_object"},
+            )
+            await update.message.reply_text(format_reply(groq_resp.choices[0].message.content))
+            return
+        except Exception as e:
+            print(f"Groq fallback error: {e}")
+
+    await update.message.reply_text("Service is busy right now, please try again in a minute.")
 
 
+async def on_error(update, context):
+    print(f"Telegram network/update warning: {context.error}")
 
 if __name__ == "__main__":
+    app = (
+    ApplicationBuilder()
+    .token(TELEGRAM_TOKEN)
+    .connect_timeout(20)
+    .read_timeout(20)
+    .build())
+    app.add_error_handler(on_error)
+
+    
     app = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("lang", set_lang))

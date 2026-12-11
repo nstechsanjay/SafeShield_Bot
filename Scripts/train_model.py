@@ -14,8 +14,8 @@ SUSPICIOUS_TLDS = {"xyz", "top", "club", "online", "site", "info", "click", "tk"
 def extract_url_features(url: str) -> dict:
     url = str(url).strip()
     parsed = urlparse(url if "://" in url else f"http://{url}")
-    host = parsed.hostname or ""
-    tld = host.rsplit(".", 1)[-1].lower() if "." in host else ""
+    host = (parsed.hostname or "").lower().removeprefix("www.")
+    tld = host.rsplit(".", 1)[-1] if "." in host else ""
     parts = [p for p in host.split(".") if p]
 
     return {
